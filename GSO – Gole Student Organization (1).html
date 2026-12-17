@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GSO – Gole Student Organization</title>
+<meta name="claude:search" content="Website and member login portal for the Gole Student Organization (GSO). A white, book-like page set in Baskerville with a home page about the organization, events, and a sign in and join form. Resembles a university society or club website.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --ink:#1b2a49; --text:#2c3446; --muted:#5d667a; --line:#d9dce3; --brass:#8f6a22; --wash:#f6f7fa;
+  --font:"Baskerville Old Face","Libre Baskerville",Baskerville,"Palatino Linotype",Georgia,serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.75}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);background:rgba(255,255,255,.94);position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backdrop-filter:blur(6px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.crest{width:42px;height:42px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand b{font-size:19px;line-height:1.2}
+.brand small{display:block;font-size:13px;color:var(--muted);font-style:normal}
+nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:15px;color:var(--text)}
+nav a:hover{color:var(--brass)}
+.btn{display:inline-block;font-family:inherit;font-size:16px;padding:11px 26px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer;border-radius:2px}
+.btn:hover{background:#12203b}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--wash)}
+nav .btn{color:#fff;padding:8px 20px;font-size:15px}
+nav .btn:hover{color:#fff}
+nav a:not(.btn){position:relative;padding:4px 0}
+nav a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-2px;height:1.5px;width:0;background:var(--brass);transition:width .25s}
+nav a:not(.btn):hover::after,nav a:not(.btn):focus-visible::after{width:100%}
+.menu{display:none;background:none;border:1px solid var(--line);border-radius:2px;padding:9px 10px;cursor:pointer;flex-direction:column;gap:4px}
+.menu i{display:block;width:20px;height:1.5px;background:var(--ink)}
+@media(max-width:780px){.menu{display:flex}nav{display:none;width:100%;flex-direction:column;align-items:flex-start;gap:16px;padding:12px 0 6px}header.open nav{display:flex}}
+/* events */
+.egrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.ecard{display:flex;border:1px solid var(--line);background:var(--paper);border-radius:3px;overflow:hidden;transition:box-shadow .25s,transform .25s}
+.ecard:hover{box-shadow:0 10px 26px rgba(27,42,73,.12);transform:translateY(-3px)}
+.ecard .date{flex:0 0 88px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 0}
+.ecard .date b{font-size:38px;line-height:1}
+.ecard .date span{font-size:14px;margin-top:6px;color:#e5d3a8}
+.ecard .body{padding:22px 24px}
+.ecard h3{font-size:20px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+.ecard p{margin:0 0 14px;font-size:15px}
+.ecard .meta{display:flex;gap:16px;font-size:14px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
+.ecard .more{font-size:15px;color:var(--brass);text-decoration:none;border-bottom:1.5px solid var(--brass)}
+/* dashboard view */
+.dtop{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;justify-content:space-between;align-items:center;gap:12px}
+body.dashmode .dtop{display:flex}
+body.dashmode header,body.dashmode footer,body.dashmode main>*:not(.pnl){display:none}
+body.dashmode .pnl{border-top:0;padding:40px 0;min-height:75vh;background:var(--paper)}
+body.dashmode .stats,body.dashmode .ev{background:#fff}
+.btn.sm{width:auto;padding:8px 22px;font-size:15px;margin:0}
+/* portal panels */
+.dnav{display:none;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 24px}
+body.dashmode .dnav{display:flex}
+.dnav button{font-family:inherit;font-size:16px;background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.dnav button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--brass);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:780px){.two{grid-template-columns:1fr}}
+.pnl h2{margin-bottom:24px}.pnl h3{font-size:20px;color:var(--ink);margin:30px 0 12px}
+.crs{border:1px solid var(--line);background:#fff;padding:18px 20px;margin-bottom:12px;border-radius:3px}
+.crs b{color:var(--ink);display:block}.crs span{font-size:14px;color:var(--muted)}.crs p{margin:6px 0 12px;font-size:15px}
+.sc{border:1px solid var(--line);background:#fff;padding:22px;border-radius:3px}
+.sc h3{margin:0 0 6px}.sc b{color:var(--brass);font-size:20px;display:block}.sc p{margin:8px 0 4px;font-size:15px}.sc span{font-size:14px;color:var(--muted);display:block;margin-bottom:14px}
+.sc button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.gr{color:var(--brass);font-size:24px}
+#d-av{width:48px;height:48px;overflow:hidden;flex:0 0 48px}
+#d-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cols>div{border:1px solid var(--line);border-top:3px solid var(--brass);padding:26px 24px;border-radius:3px;background:var(--paper);transition:box-shadow .25s,transform .25s}
+.cols>div:hover{box-shadow:0 10px 26px rgba(27,42,73,.12);transform:translateY(-3px)}
+.cols h3{font-size:20px;margin:0 0 10px}
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
+@media(max-width:780px){.contact{grid-template-columns:1fr;gap:32px}}
+.info p{margin:0 0 14px;font-size:16px}.info b{color:var(--ink);display:block;font-size:15px}
+textarea,select{width:100%;font-family:inherit;font-size:17px;padding:11px 12px;border:1px solid #b9bfcc;border-radius:2px;background:#fff;color:var(--text)}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,select:focus{outline:2px solid var(--brass);border-color:var(--brass)}
+.contact .btn{margin-top:20px}
+/* dashboard */
+#dash{background:var(--paper)}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.dh h2{margin:0}.dh span{color:var(--muted);font-style:normal;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);margin-bottom:36px}
+.stats div{padding:20px 24px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:32px;color:var(--ink);line-height:1.2}.stats span{font-size:14px;color:var(--muted)}
+.dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px}
+@media(max-width:780px){.dgrid{grid-template-columns:1fr}.stats div{border-right:0;border-bottom:1px solid var(--line)}}
+.dgrid h3{font-size:20px;color:var(--ink);margin:0 0 6px}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;margin-bottom:10px;border:1px solid var(--line);border-radius:3px}
+.ev b{color:var(--ink);display:block}.ev span{font-size:14px;color:var(--muted)}
+.ev button{font-family:inherit;font-size:14px;padding:7px 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:2px;white-space:nowrap}
+.ev button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bar{height:6px;background:var(--wash);border:1px solid var(--line);margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--brass)}
+.dgrid p{margin:0;font-size:15px}.note{padding:12px 0;border-bottom:1px solid var(--line)}.note b{color:var(--ink);font-size:15px;display:block}
+.hero{padding:96px 0 80px;max-width:760px}
+.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.1;color:var(--ink);margin:0 0 24px;font-weight:700}
+.hero p{font-size:19px;color:var(--muted);max-width:60ch;margin:0 0 34px;font-style:normal}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:30px;color:var(--ink);margin:0 0 18px;line-height:1.25}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px}
+.cols h3{font-size:19px;color:var(--ink);margin:0 0 6px}
+.cols p{margin:0;font-size:16px}
+.lede{max-width:62ch;margin:0 0 36px}
+.events{list-style:none;margin:0;padding:0}
+.events li{display:grid;grid-template-columns:110px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.events time{color:var(--brass);font-weight:700}
+.events b{color:var(--ink);display:block}
+.events span{font-size:15px;color:var(--muted)}
+/* portal */
+.portal{background:var(--paper);border-top:1px solid var(--line)}
+.portal .grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+@media(max-width:780px){.portal .grid{grid-template-columns:1fr;gap:32px}.events li{grid-template-columns:1fr;gap:4px}.hero{padding:56px 0 48px}}
+.card{background:var(--paper);border:1px solid var(--line);padding:32px;border-radius:3px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs button{font-family:inherit;font-size:17px;background:none;border:0;padding:0 0 10px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brass);font-weight:700}
+label{display:block;font-size:15px;color:var(--ink);margin:16px 0 6px}
+input{width:100%;font-family:inherit;font-size:17px;padding:11px 12px;border:1px solid #b9bfcc;border-radius:2px;background:#fff;color:var(--text)}
+input:focus{outline:2px solid var(--brass);outline-offset:0;border-color:var(--brass)}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-family:inherit;font-size:14px;color:var(--brass);cursor:pointer;padding:6px 8px}
+.msg{min-height:24px;margin:16px 0 0;font-size:15px}
+.msg.err{color:#a3262a}.msg.ok{color:#1f6b3a}
+.card .btn{width:100%;margin-top:22px}
+.hint{font-size:14px;color:var(--muted);margin:14px 0 0}
+.welcome h3{font-size:24px;color:var(--ink);margin:0 0 8px}
+.hide{display:none}
+footer{border-top:1px solid var(--line);padding:32px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#home"><span class="crest">GSO</span><span><b>Gole Student Organization</b><small>by students, for students</small></span></a>
+    <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+    <nav aria-label="Main" id="nav">
+      <a href="#about">About</a>
+      <a href="#events">Events</a>
+      <a href="#contact">Contact</a>
+      <a href="#portal" class="btn" id="navbtn">Member login</a>
+    </nav>
+  </div>
+</header>
+<div class="dtop">
+  <span class="brand"><span class="crest" id="d-av">GSO</span><span><b>Student Dashboard</b><small id="d-sub">Gole Student Organization</small></span></span>
+  <button class="btn sm" id="out2" type="button">Log out</button>
+</div>
+<div class="dnav" id="dnav">
+  <button type="button" data-p="dash" aria-current="true">Dashboard</button>
+  <button type="button" data-p="p-profile">Profile</button>
+  <button type="button" data-p="p-courses">Courses</button>
+  <button type="button" data-p="p-scholar">Scholarships</button>
+  <button type="button" data-p="p-exams">Exams</button>
+  <button type="button" data-p="p-notes">Notes</button>
+</div>
+
+<main id="home">
+  <div class="wrap">
+    <div class="hero">
+      <h1>A place for students to learn, lead and belong.</h1>
+      <p>The Gole Student Organization brings students together through workshops, discussions and community projects.</p>
+      <div class="row">
+        <a class="btn" href="#portal">Join GSO</a>
+        <a class="btn ghost" href="#events">See upcoming events</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>What we do</h2>
+      <p class="lede">GSO is run by its members. Everyone is welcome, whatever they study and wherever they are starting from.</p>
+      <div class="cols">
+        <div><h3>Learn together</h3><p>Weekly study circles and skill workshops led by fellow students.</p></div>
+        <div><h3>Build leaders</h3><p>Committees and project teams where members practice leading real work.</p></div>
+        <div><h3>Serve the community</h3><p>Drives, mentoring and campus projects that give back.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="events">
+    <div class="wrap">
+      <h2>Upcoming events</h2>
+      <div class="egrid">
+        <article class="ecard"><div class="date"><b>10</b><span>Jan</span></div><div class="body"><h3>New member welcome</h3><p>Meet the team and pick a committee to join.</p><div class="meta"><span>4:00 PM</span><span>Room 204</span></div><a class="more" href="#portal">Register</a></div></article>
+        <article class="ecard"><div class="date"><b>24</b><span>Jan</span></div><div class="body"><h3>Public speaking workshop</h3><p>Practice sessions with feedback in small groups.</p><div class="meta"><span>3:30 PM</span><span>Main hall</span></div><a class="more" href="#portal">Register</a></div></article>
+        <article class="ecard"><div class="date"><b>07</b><span>Feb</span></div><div class="body"><h3>Community service day</h3><p>Volunteer together on a campus and neighborhood project.</p><div class="meta"><span>9:00 AM</span><span>Campus gate</span></div><a class="more" href="#portal">Register</a></div></article>
+        <article class="ecard"><div class="date"><b>21</b><span>Feb</span></div><div class="body"><h3>Annual debate night</h3><p>Teams from every department argue, judge and cheer.</p><div class="meta"><span>5:00 PM</span><span>Auditorium</span></div><a class="more" href="#portal">Register</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="portal" class="portal">
+    <div class="wrap grid">
+      <div>
+        <h2>Member portal</h2>
+        <p class="lede">Sign in to see your committees, register for events and read announcements. New here? Create your account in a minute.</p>
+      </div>
+      <div class="card" id="card">
+        <div id="auth">
+          <div class="tabs" role="tablist">
+            <button role="tab" id="t-in" aria-selected="true" aria-controls="f-in">Sign in</button>
+            <button role="tab" id="t-up" aria-selected="false" aria-controls="f-up">Create account</button>
+          </div>
+
+          <form id="f-in" novalidate>
+            <label for="in-id">Email or student ID</label>
+            <input id="in-id" autocomplete="username">
+            <label for="in-pw">Password</label>
+            <div class="pw"><input id="in-pw" type="password" autocomplete="current-password"><button type="button" data-toggle="in-pw">Show</button></div>
+            <button class="btn" type="submit">Sign in</button>
+            <p class="msg" id="m-in" role="alert"></p>
+            <p class="hint">Forgot your password? Ask a GSO officer to reset it.</p>
+          </form>
+
+          <form id="f-up" class="hide" novalidate>
+            <label for="up-name">Full name</label>
+            <input id="up-name" autocomplete="name">
+            <label for="up-id">Email</label>
+            <input id="up-id" type="email" autocomplete="email">
+            <label for="up-pw">Password (8+ characters)</label>
+            <div class="pw"><input id="up-pw" type="password" autocomplete="new-password"><button type="button" data-toggle="up-pw">Show</button></div>
+            <button class="btn" type="submit">Create account</button>
+            <p class="msg" id="m-up" role="alert"></p>
+          </form>
+        </div>
+
+        <div id="welcome" class="welcome hide">
+          <h3 id="w-name">Welcome</h3>
+          <p>You are signed in. Your student dashboard is just below.</p>
+          <button class="btn ghost" id="out" type="button">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dash" class="pnl hide">
+    <div class="wrap">
+      <div class="dh"><h2 id="d-name">Welcome back</h2><span>Student dashboard</span></div>
+      <div class="stats">
+        <div><b id="s-ev">1</b><span>Events registered</span></div>
+        <div><b>2</b><span>Committees joined</span></div>
+        <div><b>12</b><span>Service hours</span></div>
+      </div>
+      <div class="dgrid">
+        <div>
+          <h3>Upcoming events</h3>
+          <div class="ev"><div><b>New member welcome</b><span>Jan 10</span></div><button type="button" aria-pressed="true">Registered</button></div>
+          <div class="ev"><div><b>Public speaking workshop</b><span>Jan 24</span></div><button type="button" aria-pressed="false">Register</button></div>
+          <div class="ev"><div><b>Community service day</b><span>Feb 07</span></div><button type="button" aria-pressed="false">Register</button></div>
+        </div>
+        <div>
+          <h3>My committees</h3>
+          <p>Events team</p><div class="bar"><i style="width:70%"></i></div>
+          <p>Community service</p><div class="bar"><i style="width:40%"></i></div>
+          <h3 style="margin-top:28px">Announcements</h3>
+          <div class="note"><b>Officer elections open</b>Nominations close on Jan 31.</div>
+          <div class="note"><b>Meeting room changed</b>Weekly meetings now start in Room 204.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact">
+      <div class="info">
+        <h2>Contact us</h2>
+        <p class="lede">Have a question or an idea for an event? Send us a message and an officer will reply.</p>
+        <p><b>Email</b>gso@yourcampus.edu</p>
+        <p><b>Meetings</b>Every Friday after classes</p>
+        <p><b>Find us</b>Student Affairs building, first floor</p>
+      </div>
+      <div class="card">
+        <form id="f-ct" novalidate>
+          <label for="c-name" style="margin-top:0">Your name</label>
+          <input id="c-name" autocomplete="name">
+          <label for="c-mail">Email</label>
+          <input id="c-mail" type="email" autocomplete="email">
+          <label for="c-top">Topic</label>
+          <select id="c-top"><option>Joining GSO</option><option>Events</option><option>Volunteering</option><option>Something else</option></select>
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg"></textarea>
+          <button class="btn" type="submit">Send message</button>
+          <p class="msg" id="m-ct" role="alert"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="pnl hide" id="p-profile"><div class="wrap"><h2>My profile</h2>
+    <div class="card"><form id="f-pf" novalidate><div class="two">
+      <div><label for="pf-name" style="margin-top:0">Full name</label><input id="pf-name" autocomplete="name"></div>
+      <div><label for="pf-id" style="margin-top:0">Registration no.</label><input id="pf-id" value="GSO-2026-014" readonly></div>
+      <div><label for="pf-mail">Email</label><input id="pf-mail" type="email"></div>
+      <div><label for="pf-ph">Phone</label><input id="pf-ph" type="tel"></div>
+      <div><label for="pf-dep">Department</label><select id="pf-dep"><option>Computer Science</option><option>Engineering</option><option>Business</option><option>Sciences</option></select></div>
+      <div><label for="pf-sem">Semester</label><select id="pf-sem"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <div><label for="pf-pic">Profile picture (shows in the logo)</label><input id="pf-pic" type="file" accept="image/*"></div>
+    </div><button class="btn" type="submit" style="width:auto;margin-top:22px">Save profile</button><p class="msg" id="m-pf" role="alert"></p></form></div>
+  </div></section>
+
+  <section class="pnl hide" id="p-courses"><div class="wrap"><h2>My courses</h2><div id="l-courses"></div></div></section>
+
+  <section class="pnl hide" id="p-scholar"><div class="wrap"><h2>Scholarships</h2><div class="egrid" id="l-sch"></div></div></section>
+
+  <section class="pnl hide" id="p-exams"><div class="wrap"><h2>Exams</h2>
+    <h3 style="margin-top:0">Upcoming exams</h3><div id="l-ex"></div>
+    <h3>Results</h3><div id="l-res"></div></div></section>
+
+  <section class="pnl hide" id="p-notes"><div class="wrap"><h2>My notes</h2>
+    <div class="card" style="margin-bottom:24px"><form id="f-nt" novalidate>
+      <label for="n-t" style="margin-top:0">Title</label><input id="n-t">
+      <label for="n-b">Note</label><textarea id="n-b"></textarea>
+      <button class="btn" type="submit" style="width:auto;margin-top:20px">Add note</button><p class="msg" id="m-nt" role="alert"></p>
+    </form></div>
+    <div id="l-notes"></div></div></section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Gole Student Organization</span><span>Questions? Talk to any GSO officer.</span></div>
+</footer>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var tin=$('t-in'),tup=$('t-up'),fin=$('f-in'),fup=$('f-up');
+  function tab(signin){
+    tin.setAttribute('aria-selected',signin);tup.setAttribute('aria-selected',!signin);
+    fin.classList.toggle('hide',!signin);fup.classList.toggle('hide',signin);
+  }
+  tin.onclick=function(){tab(true)};tup.onclick=function(){tab(false)};
+  document.querySelectorAll('[data-toggle]').forEach(function(b){
+    b.onclick=function(){var i=$(b.dataset.toggle),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'};
+  });
+  function say(id,t,ok){var m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+  function enter(name){
+    $('auth').classList.add('hide');$('welcome').classList.remove('hide');
+    $('w-name').textContent='Welcome, '+name;
+    $('d-name').textContent='Welcome back, '+name;
+    $('pf-name').value=name;upd(name);document.body.classList.add('dashmode');show('dash');
+  }
+  fin.onsubmit=function(e){
+    e.preventDefault();
+    var id=$('in-id').value.trim(),pw=$('in-pw').value;
+    if(!id||!pw){say('m-in','Enter your email or student ID and your password.');return}
+    if(pw.length<8){say('m-in','That password is too short. Passwords have at least 8 characters.');return}
+    enter(id.split('@')[0]);
+  };
+  fup.onsubmit=function(e){
+    e.preventDefault();
+    var n=$('up-name').value.trim(),em=$('up-id').value.trim(),pw=$('up-pw').value;
+    if(!n){say('m-up','Enter your full name.');return}
+    if(!/^\S+@\S+\.\S+$/.test(em)){say('m-up','Enter a valid email address.');return}
+    if(pw.length<8){say('m-up','Choose a password with at least 8 characters.');return}
+    enter(n.split(' ')[0]);
+  };
+  $('out').onclick=function(){
+    $('welcome').classList.add('hide');$('auth').classList.remove('hide');
+    fin.reset();fup.reset();say('m-in','');say('m-up','');tab(true);
+    document.querySelectorAll('.pnl').forEach(function(p){p.classList.add('hide')});document.body.classList.remove('dashmode');
+    say('m-in','You have been logged out successfully. See you soon!',true);
+    $('d-av').textContent='GSO';$('pf-pic').value='';
+    var nb=$('navbtn');nb.textContent='Member login';nb.setAttribute('href','#portal');
+    $('portal').scrollIntoView();
+  };
+  $('out2').onclick=$('out').onclick;
+  function upd(n){
+    $('d-sub').textContent=n+', Reg. No. '+$('pf-id').value;
+    var a=$('d-av');if(!a.querySelector('img'))a.textContent=n.split(' ').map(function(w){return w.charAt(0)}).join('').slice(0,2).toUpperCase();
+  }
+  $('pf-pic').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    if(f.size>2000000){say('m-pf','Choose a picture smaller than 2 MB.');this.value='';return}
+    var r=new FileReader();
+    r.onload=function(){var a=$('d-av');a.textContent='';var i=document.createElement('img');i.src=r.result;i.alt='Student photo';a.appendChild(i);say('m-pf','Picture updated. It now shows inside the logo.',true)};
+    r.readAsDataURL(f);
+  };
+  var P=['dash','p-profile','p-courses','p-scholar','p-exams','p-notes'];
+  function show(id){
+    P.forEach(function(p){$(p).classList.toggle('hide',p!==id)});
+    document.querySelectorAll('#dnav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.p===id)});
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('#dnav button').forEach(function(b){b.onclick=function(){show(b.dataset.p)}});
+  function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  var C=[['CS-301','Data Structures','Dr. Ahmed Khan',3,72,94],['MT-210','Linear Algebra','Ms. Sana Iqbal',3,58,88],['EN-120','Technical Writing','Mr. Bilal Shah',2,85,97],['PH-105','Applied Physics','Dr. Rubina Ali',3,40,81],['CS-310','Database Systems','Dr. Usman Tariq',3,65,91]];
+  $('l-courses').innerHTML=C.map(function(c){return '<div class="crs"><b>'+c[0]+' '+c[1]+'</b><span>'+c[2]+', '+c[3]+' credit hours</span><div class="bar"><i style="width:'+c[4]+'%"></i></div><span>Progress '+c[4]+'%. Attendance '+c[5]+'%.</span></div>'}).join('');
+  var S=[['Merit Scholarship','Rs. 50,000 per year','Minimum GPA of 3.5','Mar 15'],['Need-based Grant','Up to Rs. 80,000','Family income documents required','Feb 28'],['Leadership Award','Rs. 30,000','Active GSO members only','Apr 05'],['Women in STEM','Rs. 60,000','Science and engineering students','Mar 31']];
+  $('l-sch').innerHTML=S.map(function(s){return '<div class="sc"><h3>'+s[0]+'</h3><b>'+s[1]+'</b><p>'+s[2]+'</p><span>Deadline: '+s[3]+'</span><button type="button" class="btn ghost sm" aria-pressed="false">Apply</button></div>'}).join('');
+  $('l-sch').onclick=function(e){var b=e.target.closest('button');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Applied':'Apply'};
+  var X=[['Data Structures','Jan 15','10:00 AM','Hall A'],['Linear Algebra','Jan 18','10:00 AM','Hall B'],['Technical Writing','Jan 21','1:00 PM','Room 204'],['Applied Physics','Jan 24','10:00 AM','Lab 3']];
+  $('l-ex').innerHTML=X.map(function(x){return '<div class="ev"><div><b>'+x[0]+'</b><span>'+x[1]+', '+x[2]+', '+x[3]+'</span></div></div>'}).join('');
+  var R=[['Programming Fundamentals','A','GPA 3.9'],['Calculus I','B+','GPA 3.3'],['English Composition','A-','GPA 3.7']];
+  $('l-res').innerHTML=R.map(function(r){return '<div class="ev"><div><b>'+r[0]+'</b><span>'+r[2]+'</span></div><strong class="gr">'+r[1]+'</strong></div>'}).join('');
+  $('f-pf').onsubmit=function(e){
+    e.preventDefault();var n=$('pf-name').value.trim();
+    if(!n){say('m-pf','Enter your full name.');return}
+    $('d-name').textContent='Welcome back, '+n.split(' ')[0];upd(n);say('m-pf','Profile saved.',true);
+  };
+  var N=[{t:'Data Structures: trees',b:'Review binary search tree insertion and traversal before the exam.'}];
+  function rn(){
+    var L=$('l-notes');L.textContent='';
+    if(!N.length){L.appendChild(h('p','','No notes yet. Write your first note above.'));return}
+    N.forEach(function(n,i){
+      var d=h('div','crs'),x=h('button','btn ghost sm','Delete');x.type='button';
+      x.onclick=function(){N.splice(i,1);rn()};
+      d.appendChild(h('b','',n.t));d.appendChild(h('p','',n.b));d.appendChild(x);L.appendChild(d);
+    });
+  }
+  $('f-nt').onsubmit=function(e){
+    e.preventDefault();var t=$('n-t').value.trim(),b=$('n-b').value.trim();
+    if(!t||!b){say('m-nt','Enter a title and a note.');return}
+    N.unshift({t:t,b:b});$('f-nt').reset();say('m-nt','Note added.',true);rn();
+  };
+  rn();
+  document.querySelectorAll('.ev button').forEach(function(b){
+    b.onclick=function(){
+      var on=b.getAttribute('aria-pressed')!=='true';
+      b.setAttribute('aria-pressed',on);b.textContent=on?'Registered':'Register';
+      $('s-ev').textContent=document.querySelectorAll('.ev button[aria-pressed="true"]').length;
+    };
+  });
+  $('f-ct').onsubmit=function(e){
+    e.preventDefault();
+    var n=$('c-name').value.trim(),m=$('c-mail').value.trim(),t=$('c-msg').value.trim();
+    if(!n){say('m-ct','Enter your name.');return}
+    if(!/^\S+@\S+\.\S+$/.test(m)){say('m-ct','Enter a valid email address.');return}
+    if(t.length<10){say('m-ct','Write a message of at least 10 characters.');return}
+    $('f-ct').reset();
+    say('m-ct','Thank you, '+n.split(' ')[0]+'. Your message is ready for an officer to read. (Demo form: nothing is actually sent yet.)',true);
+  };
+  var hd=document.querySelector('header'),mb=$('menu');
+  mb.onclick=function(){var o=hd.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
+  document.querySelectorAll('#nav a').forEach(function(a){a.addEventListener('click',function(){hd.classList.remove('open');mb.setAttribute('aria-expanded','false')})});
+})();
+</script>
+</body>
+</html>
